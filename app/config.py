@@ -47,8 +47,8 @@ class Settings(BaseSettings):
     
     # OpenAI
     OPENAI_API_KEY: str
-    OPENAI_MODEL: str = "gpt-3.5-turbo"
-    OPENAI_MAX_TOKENS: Optional[int] = 150
+    OPENAI_MODEL: str = "gpt-4o-mini"
+    OPENAI_MAX_TOKENS: Optional[int] = 60
     OPENAI_TEMPERATURE: Optional[float] = 0.7
     
     # n8n Integration

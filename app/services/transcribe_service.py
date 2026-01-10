@@ -10,9 +10,10 @@ from botocore.exceptions import ClientError
 from urllib.parse import urlparse
 import requests
 
-# Initialize clients
-transcribe_client = boto3.client('transcribe', region_name='us-east-1')
-s3_client = boto3.client('s3', region_name='us-east-1')
+# Initialize clients with region from environment
+AWS_REGION = os.getenv('AWS_DEFAULT_REGION', 'ap-south-1')
+transcribe_client = boto3.client('transcribe', region_name=AWS_REGION)
+s3_client = boto3.client('s3', region_name=AWS_REGION)
 
 
 from typing import Dict, Any, Union
@@ -37,7 +38,7 @@ def transcribe_audio(file_path: str) -> Dict[str, Any]:
         
         # Generate unique job name and S3 key
         job_name = f"transcribe-job-{int(time.time())}"
-        s3_bucket = 'aws-transcribe-polly-demo'
+        s3_bucket = os.getenv('S3_BUCKET_NAME', 'aws-transcribe-polly-demo')
         s3_key = f"uploads/{os.path.basename(file_path)}"
         
         print(f"📝 Job name: {job_name}")

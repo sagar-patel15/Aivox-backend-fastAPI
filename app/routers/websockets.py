@@ -59,7 +59,7 @@ async def stream_transcribe(websocket: WebSocket):
                     client = TranscribeStreamingClient(
                         language_code=data.get('language_code', 'en-US'),
                         media_encoding=data.get('media_encoding', 'pcm'),
-                        sample_rate=data.get('sample_rate', 16000)
+                        sample_rate=data.get('sample_rate', 44100)
                     )
                     
                     # Connect to AWS Transcribe
@@ -297,7 +297,7 @@ async def chatbot_stream(websocket: WebSocket):
                     client = TranscribeStreamingClient(
                         language_code=data.get('language_code', 'en-US'),
                         media_encoding=data.get('media_encoding', 'pcm'),
-                        sample_rate=data.get('sample_rate', 16000)
+                        sample_rate=data.get('sample_rate', 44100)
                     )
                     
                     await client.connect()

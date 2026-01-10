@@ -39,15 +39,24 @@ class MyEventHandler(TranscriptResultStreamHandler):
                 
             alternative = result.alternatives[0]
             transcript = alternative.transcript
+            confidence = alternative.confidence if hasattr(alternative, 'confidence') else 0.0
             
             logger.info(f"📝 Transcript: '{transcript}' (is_partial={result.is_partial})")
+            
+            # Filter low confidence results to prevent noise (like "I" with 0.0 confidence)
+            if not result.is_partial:
+                # Relaxed filtering: Only block VERY short utterances with low confidence
+                # This prevents blocking valid speech that might have lower confidence
+                if len(transcript.strip()) < 2 and confidence < 0.5:
+                    logger.info(f"🔇 Ignoring short low-confidence transcript: '{transcript}' (confidence={confidence})")
+                    continue
             
             # Put result in queue for main loop to consume
             await self.result_queue.put({
                 'type': 'transcript',
                 'text': transcript,
                 'is_partial': result.is_partial,
-                'confidence': alternative.confidence if hasattr(alternative, 'confidence') else 0.0
+                'confidence': confidence
             })
             logger.debug(f"✅ Added transcript to queue")
 
@@ -55,7 +64,7 @@ class TranscribeStreamingClient:
     """
     Wrapper for AWS Transcribe Streaming Client
     """
-    def __init__(self, language_code='en-US', media_encoding='pcm', sample_rate=16000):
+    def __init__(self, language_code='en-US', media_encoding='pcm', sample_rate=44100):
         self.language_code = language_code
         self.media_encoding = media_encoding
         self.sample_rate = sample_rate

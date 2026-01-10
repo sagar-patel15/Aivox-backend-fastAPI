@@ -6,9 +6,11 @@ Handles text-to-speech conversion using AWS Polly
 import boto3
 from botocore.exceptions import ClientError
 import io
+import os
 
-# Initialize Polly client
-polly_client = boto3.client('polly', region_name='us-east-1')
+# Initialize Polly client with region from environment
+AWS_REGION = os.getenv('AWS_DEFAULT_REGION', 'ap-south-1')
+polly_client = boto3.client('polly', region_name=AWS_REGION)
 
 
 def text_to_speech(text, voice_id='Joanna', output_format='mp3'):
